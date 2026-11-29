@@ -1,0 +1,23 @@
+Fragmento de paginación (src/components/Paginacion.tsx)
+
+  const cargarPagina = async (numero: number, lista: QueryDocumentSnapshot[]) => {
+    setCargando(true)
+    const base = collection(db, 'productos')
+    const q =
+      numero === 0
+        ? query(base, orderBy('nombre', 'asc'), limit(POR_PAGINA))
+        : query(base, orderBy('nombre', 'asc'), startAfter(lista[numero - 1]), limit(POR_PAGINA))
+    const snap = await getDocs(q)
+    if (snap.empty && numero > 0) {
+      setHayMas(false)
+      setCargando(false)
+      return
+    }
+    const nuevos = [...lista]
+    nuevos[numero] = snap.docs[snap.docs.length - 1]
+    setCursores(nuevos)
+    setProductos(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Producto))
+    setPagina(numero)
+    setHayMas(snap.docs.length === POR_PAGINA)
+    setCargando(false)
+  }

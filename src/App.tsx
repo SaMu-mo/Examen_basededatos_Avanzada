@@ -2,6 +2,7 @@ import { useState } from 'react'
 import ProductoForm from './components/ProductoForm'
 import ProductoList from './components/ProductoList'
 import FiltroTecnologia from './components/FiltroTecnologia'
+import Paginacion from './components/Paginacion'
 
 function App() {
   const [editarId, setEditarId] = useState<string | null>(null)
@@ -28,6 +29,7 @@ function App() {
         />
       )}
       <FiltroTecnologia />
+      <Paginacion />
     </div>
   )
 }

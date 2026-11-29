@@ -1,0 +1,17 @@
+Fragmento del listener (src/components/ProductoList.tsx)
+
+useEffect(() => {
+  const unsubscribe = onSnapshot(collection(db, 'productos'), (snap) => {
+    setProductos(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Producto))
+    setCargando(false)
+  })
+  console.log('Listener de productos activo')
+  return () => {
+    unsubscribe()
+    console.log('Listener de productos cancelado')
+  }
+}, [])
+
+Consola del navegador al ocultar el listado:
+Listener de productos activo
+Listener de productos cancelado

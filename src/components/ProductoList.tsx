@@ -1,32 +1,34 @@
 import { useEffect, useState } from 'react'
-import { collection, deleteDoc, doc, getDocs } from 'firebase/firestore'
+import { collection, deleteDoc, doc, onSnapshot } from 'firebase/firestore'
 import { db } from '../firebase'
 import type { Producto } from '../types'
 
 interface Props {
-  recargar: number
   onEditar: (id: string) => void
   onEliminado: (id: string) => void
 }
 
-function ProductoList({ recargar, onEditar, onEliminado }: Props) {
+function ProductoList({ onEditar, onEliminado }: Props) {
   const [productos, setProductos] = useState<Producto[]>([])
   const [cargando, setCargando] = useState(true)
   const [confirmarId, setConfirmarId] = useState<string | null>(null)
   const [mensaje, setMensaje] = useState('')
 
   useEffect(() => {
-    setCargando(true)
-    getDocs(collection(db, 'productos')).then((snap) => {
+    const unsubscribe = onSnapshot(collection(db, 'productos'), (snap) => {
       setProductos(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Producto))
       setCargando(false)
     })
-  }, [recargar])
+    console.log('Listener de productos activo')
+    return () => {
+      unsubscribe()
+      console.log('Listener de productos cancelado')
+    }
+  }, [])
 
   const eliminar = async (id: string) => {
     await deleteDoc(doc(db, 'productos', id))
     setConfirmarId(null)
-    setProductos((lista) => lista.filter((p) => p.id !== id))
     setMensaje('Producto eliminado de Firestore')
     onEliminado(id)
   }
@@ -35,7 +37,7 @@ function ProductoList({ recargar, onEditar, onEliminado }: Props) {
 
   return (
     <div style={{ background: '#fff', padding: 16, borderRadius: 8, marginBottom: 20 }}>
-      <h2 style={{ marginTop: 0 }}>Productos ({productos.length})</h2>
+      <h2 style={{ marginTop: 0 }}>Productos en tiempo real ({productos.length})</h2>
       {mensaje && <p style={{ color: 'green' }}>{mensaje}</p>}
       {cargando ? (
         <p>Cargando...</p>

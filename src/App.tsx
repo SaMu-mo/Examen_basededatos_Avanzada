@@ -5,7 +5,7 @@ import FiltroTecnologia from './components/FiltroTecnologia'
 
 function App() {
   const [editarId, setEditarId] = useState<string | null>(null)
-  const [recargar, setRecargar] = useState(0)
+  const [mostrarLista, setMostrarLista] = useState(true)
 
   return (
     <div style={{ maxWidth: 900, margin: '0 auto', padding: 20, fontFamily: 'sans-serif' }}>
@@ -13,19 +13,20 @@ function App() {
       <p>Sistema de inventario con Cloud Firestore</p>
       <ProductoForm
         editarId={editarId}
-        onGuardado={() => {
-          setEditarId(null)
-          setRecargar((r) => r + 1)
-        }}
+        onGuardado={() => setEditarId(null)}
         onCancelar={() => setEditarId(null)}
       />
-      <ProductoList
-        recargar={recargar}
-        onEditar={(id) => setEditarId(id)}
-        onEliminado={(id) => {
-          if (id === editarId) setEditarId(null)
-        }}
-      />
+      <button onClick={() => setMostrarLista(!mostrarLista)} style={{ marginBottom: 12, padding: '8px 16px' }}>
+        {mostrarLista ? 'Ocultar listado (cancela la suscripción)' : 'Mostrar listado en tiempo real'}
+      </button>
+      {mostrarLista && (
+        <ProductoList
+          onEditar={(id) => setEditarId(id)}
+          onEliminado={(id) => {
+            if (id === editarId) setEditarId(null)
+          }}
+        />
+      )}
       <FiltroTecnologia />
     </div>
   )
